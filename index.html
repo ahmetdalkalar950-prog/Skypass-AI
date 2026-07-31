@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hacker AI Asistan</title>
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --panel-bg: #050f05;
+            --neon-green: #00ff66;
+            --neon-dim: #003b13;
+            --neon-glow: rgba(0, 255, 102, 0.4);
+            --border-color: #00aa44;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--neon-green);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            text-shadow: 0 0 5px var(--neon-glow);
+        }
+
+        /* YAN MENÜ (SIDEBAR) */
+        .sidebar {
+            width: 260px;
+            background-color: var(--panel-bg);
+            border-right: 2px solid var(--neon-green);
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            gap: 10px;
+            box-shadow: 5px 0 15px rgba(0, 255, 102, 0.1);
+        }
+
+        .brand {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--neon-green);
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .btn-new-chat {
+            background-color: var(--neon-dim);
+            color: var(--neon-green);
+            font-weight: bold;
+            border: 1px solid var(--neon-green);
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 0 8px var(--neon-glow);
+            transition: all 0.2s;
+        }
+
+        .btn-new-chat:active, .btn-new-chat:hover {
+            background-color: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-dark);
+            color: var(--neon-green);
+            outline: none;
+            font-size: 0.85rem;
+            box-shadow: inset 0 0 5px rgba(0, 255, 102, 0.2);
+        }
+
+        .search-box:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 5px;
+        }
+
+        .nav-item {
+            padding: 10px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #00aa44;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--neon-dim);
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 10px;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 10px;
+        }
+
+        .chat-history-item {
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #00aa44;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-history-item:hover {
+            background-color: var(--neon-dim);
+            color: var(--neon-green);
+        }
+
+        /* ANA İÇERİK ALANI */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            background-color: var(--bg-dark);
+        }
+
+        .header {
+            padding: 12px 16px;
+            background-color: var(--panel-bg);
+            border-bottom: 2px solid var(--neon-green);
+            font-size: 1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 5px 15px rgba(0, 255, 102, 0.1);
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* MESAJ BALONLARI */
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+            border: 1px solid var(--border-color);
+            white-space: pre-wrap;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--neon-dim);
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background-color: var(--panel-bg);
+            color: var(--neon-green);
+            box-shadow: inset 0 0 5px rgba(0, 255, 102, 0.1);
+        }
+
+        /* GİRDİ ALANI */
+        .input-container {
+            padding: 12px;
+            background-color: var(--panel-bg);
+            border-top: 2px solid var(--neon-green);
+            display: flex;
+            gap: 8px;
+            box-shadow: 0 -5px 15px rgba(0, 255, 102, 0.1);
+        }
+
+        .input-container input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-dark);
+            color: var(--neon-green);
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .input-container input:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        .input-container button {
+            background-color: var(--neon-dim);
+            border: 1px solid var(--neon-green);
+            padding: 0 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        .input-container button:active {
+            background-color: var(--neon-green);
+            color: #000;
+        }
+
+        /* KİTAPLIK (NOTLAR) BÖLÜMÜ */
+        .notes-container {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            height: 100%;
+        }
+
+        .notes-container textarea {
+            width: 100%;
+            height: 150px;
+            background-color: var(--bg-dark);
+            color: var(--neon-green);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 12px;
+            outline: none;
+            resize: none;
+            box-shadow: inset 0 0 5px rgba(0, 255, 102, 0.2);
+        }
+
+        .notes-container textarea:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .note-card {
+            background-color: var(--panel-bg);
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            box-shadow: 0 0 5px rgba(0, 255, 102, 0.1);
+        }
+
+        /* MOBİL UYUMLULUK */
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 70px;
+                padding: 8px 4px;
+            }
+            .brand span, .btn-new-chat span, .search-box, .nav-item span, .chat-history {
+                display: none;
+            }
+            .btn-new-chat {
+                padding: 10px;
+            }
+            .nav-item {
+                justify-content: center;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- YAN MENÜ -->
+    <div class="sidebar">
+        <div class="brand">⚡ <span>CYBER.AI</span></div>
+        
+        <button class="btn-new-chat" onclick="startNewChat()">
+            ➕ <span>Yeni Sohbet</span>
+        </button>
+
+        <input type="text" class="search-box" id="searchBox" placeholder="Sohbetlerde ara..." oninput="filterChats()">
+
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="switchTab('chat', 'Sohbet', event)">💬 <span>Sohbetler</span></div>
+            <div class="nav-item" onclick="switchTab('image', 'Resim Üretici', event)">🎨 <span>Resimler</span></div>
+            <div class="nav-item" onclick="switchTab('video', 'Video Üretici', event)">🎬 <span>Videolar</span></div>
+            <div class="nav-item" onclick="switchTab('library', 'Kitaplık & Notlar', event)">📚 <span>Kitaplık</span></div>
+        </div>
+
+        <div class="chat-history" id="chatHistory">
+            <div class="chat-history-item" onclick="loadChat('Sistem Logları')">📌 Sistem Logları</div>
+            <div class="chat-history-item" onclick="loadChat('Kod Analizi')">📌 Kod Analizi</div>
+        </div>
+    </div>
+
+    <!-- ANA EKRAN -->
+    <div class="main-content">
+        <div class="header" id="headerTitle">💬 Sohbet</div>
+
+        <!-- SOHBET / RESİM / VİDEO MESAJ EKRANI -->
+        <div class="content-area" id="messageArea">
+            <div class="message ai">> Bağlantı kuruldu. Sistem aktif. Nasıl yardım edebilirim?</div>
+        </div>
+
+        <!-- KİTAPLIK / NOTLAR EKRANI -->
+        <div class="content-area notes-container" id="notesArea">
+            <textarea id="noteInput" placeholder="Şifreli notunu buraya yaz..."></textarea>
+            <button class="btn-new-chat" onclick="saveNote()">💾 Notu Kaydet</button>
+            <h4 style="margin-top: 10px; color: var(--neon-green);">Kayıtlı Veriler:</h4>
+            <div class="notes-list" id="notesList"></div>
+        </div>
+
+        <!-- GİRDİ ALANI -->
+        <div class="input-container" id="inputContainer">
+            <input type="text" id="userInput" placeholder="Komut girin..." onkeydown="checkEnter(event)">
+            <button onclick="sendMessage()">İLET</button>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'chat';
+
+        // API KEY ENTEGRASYONU
+        const GEMINI_API_KEY = "AQ.Ab8RN6JsTvbjBqivTJG-xrUqQqTePE2271yEhlMtab_cQS_nZw";
+
+        async function callGeminiAPI(userPrompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+            
+            const requestBody = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [{ text: "Sen CYBER.AI adında hacker temalı bir yapay zeka asistanısın. Yanıtlarını havalı, teknik, neon yeşil ve sistem terminali üslubuyla ver. Kullanıcının mesajı: " + userPrompt }]
+                    }
+                ]
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates[0].content) {
+                    return data.candidates[0].content.parts[0].text;
+                } else if (data.error) {
+                    return "> [SİSTEM_HATASI] " + data.error.message;
+                } else {
+                    return "> [SİSTEM_HATASI] Yanıt alınamadı. Yanıt yapısı uyumsuz.";
+                }
+            } catch (error) {
+                return "> [BAĞLANTI_KOPDU] Sunucuya erişilemiyor veya ağ hatası var.";
+            }
+        }
+
+        function switchTab(mode, title, evt) {
+            currentMode = mode;
+            document.getElementById('headerTitle').innerText = title;
+            
+            const items = document.querySelectorAll('.nav-item');
+            items.forEach(item => item.classList.remove('active'));
+            
+            if (evt && evt.currentTarget) {
+                evt.currentTarget.classList.add('active');
+            }
+
+            const messageArea = document.getElementById('messageArea');
+            const notesArea = document.getElementById('notesArea');
+            const inputContainer = document.getElementById('inputContainer');
+
+            if (mode === 'library') {
+                messageArea.style.display = 'none';
+                notesArea.style.display = 'flex';
+                inputContainer.style.display = 'none';
+            } else {
+                messageArea.style.display = 'flex';
+                notesArea.style.display = 'none';
+                inputContainer.style.display = 'flex';
+
+                let placeholder = "Komut girin...";
+                if (mode === 'image') placeholder = "Üretilmesini istediğin resmi tarif et...";
+                if (mode === 'video') placeholder = "Video senaryosu gir (örn: uçan adam)...";
+                document.getElementById('userInput').placeholder = placeholder;
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const messageArea = document.getElementById('messageArea');
+
+            // Kullanıcı Mesajı
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.innerText = "> " + text;
+            messageArea.appendChild(userMsg);
+
+            input.value = '';
+            messageArea.scrollTop = messageArea.scrollHeight;
+
+            // Bekleme Balonu
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'message ai';
+            loadingMsg.innerText = "> [İŞLENİYOR...]";
+            messageArea.appendChild(loadingMsg);
+            messageArea.scrollTop = messageArea.scrollHeight;
+
+            if (currentMode === 'chat') {
+                const aiResponse = await callGeminiAPI(text);
+                loadingMsg.innerText = "> " + aiResponse;
+            } else if (currentMode === 'image') {
+                loadingMsg.innerHTML = `🎨 [GÖRSEL_MOTORU] <b>"${text}"</b> için neon çizim oluşturuluyor...<br><br><i>[Simülasyon Aktif]</i>`;
+            } else if (currentMode === 'video') {
+                loadingMsg.innerHTML = `🎬 [VİDEO_MOTORU] <b>"${text}"</b> işleniyor...<br><br><i>[Simülasyon: Video karesi oluşturuluyor]</i>`;
+            }
+
+            messageArea.scrollTop = messageArea.scrollHeight;
+        }
+
+        function checkEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function startNewChat() {
+            switchTab('chat', 'Yeni Oturum');
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = '<div class="message ai">> Yeni terminal oturumu başlatıldı.</div>';
+        }
+
+        function filterChats() {
+            const query = document.getElementById('searchBox').value.toLowerCase();
+            const items = document.querySelectorAll('.chat-history-item');
+            
+            items.forEach(item => {
+                const text = item.innerText.toLowerCase();
+                item.style.display = text.includes(query) ? 'block' : 'none';
+            });
+        }
+
+        function saveNote() {
+            const noteInput = document.getElementById('noteInput');
+            const text = noteInput.value.trim();
+            if (!text) return;
+
+            const notesList = document.getElementById('notesList');
+            const noteCard = document.createElement('div');
+            noteCard.className = 'note-card';
+            noteCard.innerText = "> " + text;
+
+            notesList.prepend(noteCard);
+            noteInput.value = '';
+        }
+
+        function loadChat(title) {
+            switchTab('chat', title);
+            document.getElementById('messageArea').innerHTML = `<div class="message ai">> ${title} verileri yüklendi.</div>`;
+        }
+    </script>
+</body>
+  </html>
+  
