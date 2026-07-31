@@ -22,18 +22,23 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--neon-green);
-            display: flex;
+        html, body {
+            width: 100%;
             height: 100vh;
             overflow: hidden;
+            background-color: var(--bg-dark);
+            color: var(--neon-green);
             text-shadow: 0 0 5px var(--neon-glow);
+        }
+
+        body {
+            display: flex;
         }
 
         /* YAN MENÜ (SIDEBAR) */
         .sidebar {
             width: 260px;
+            height: 100vh;
             background-color: var(--panel-bg);
             border-right: 2px solid var(--neon-green);
             display: flex;
@@ -41,6 +46,7 @@
             padding: 12px;
             gap: 10px;
             box-shadow: 5px 0 15px rgba(0, 255, 102, 0.1);
+            flex-shrink: 0;
         }
 
         .brand {
@@ -153,9 +159,9 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            height: 100%;
-            position: relative;
+            height: 100vh;
             background-color: var(--bg-dark);
+            overflow: hidden;
         }
 
         .header {
@@ -168,6 +174,7 @@
             align-items: center;
             justify-content: space-between;
             box-shadow: 0 5px 15px rgba(0, 255, 102, 0.1);
+            flex-shrink: 0;
         }
 
         .content-area {
@@ -206,7 +213,7 @@
             box-shadow: inset 0 0 5px rgba(0, 255, 102, 0.1);
         }
 
-        /* GİRDİ ALANI */
+        /* GİRDİ ALANI (TAM ALT KISMA SABİTLENDİ) */
         .input-container {
             padding: 12px;
             background-color: var(--panel-bg);
@@ -214,6 +221,7 @@
             display: flex;
             gap: 8px;
             box-shadow: 0 -5px 15px rgba(0, 255, 102, 0.1);
+            flex-shrink: 0;
         }
 
         .input-container input {
@@ -313,7 +321,7 @@
 
     <!-- YAN MENÜ -->
     <div class="sidebar">
-        <div class="brand">⚡ <span>CYBER.AI</span></div>
+        <div class="brand">⚡ <span>Skypass AI</span></div>
         
         <button class="btn-new-chat" onclick="startNewChat()">
             ➕ <span>Yeni Sohbet</span>
@@ -338,7 +346,7 @@
     <div class="main-content">
         <div class="header" id="headerTitle">💬 Sohbet</div>
 
-        <!-- SOHBET / RESİM / VİDEO MESAJ EKRANI -->
+        <!-- SOHBET MESAJ EKRANI -->
         <div class="content-area" id="messageArea">
             <div class="message ai">> Bağlantı kuruldu. Sistem aktif. Nasıl yardım edebilirim?</div>
         </div>
@@ -361,7 +369,6 @@
     <script>
         let currentMode = 'chat';
 
-        // API KEY ENTEGRASYONU
         const GEMINI_API_KEY = "AQ.Ab8RN6JsTvbjBqivTJG-xrUqQqTePE2271yEhlMtab_cQS_nZw";
 
         async function callGeminiAPI(userPrompt) {
@@ -390,7 +397,7 @@
                 } else if (data.error) {
                     return "> [SİSTEM_HATASI] " + data.error.message;
                 } else {
-                    return "> [SİSTEM_HATASI] Yanıt alınamadı. Yanıt yapısı uyumsuz.";
+                    return "> [SİSTEM_HATASI] Yanıt alınamadı.";
                 }
             } catch (error) {
                 return "> [BAĞLANTI_KOPDU] Sunucuya erişilemiyor veya ağ hatası var.";
@@ -423,7 +430,7 @@
 
                 let placeholder = "Komut girin...";
                 if (mode === 'image') placeholder = "Üretilmesini istediğin resmi tarif et...";
-                if (mode === 'video') placeholder = "Video senaryosu gir (örn: uçan adam)...";
+                if (mode === 'video') placeholder = "Video senaryosu gir...";
                 document.getElementById('userInput').placeholder = placeholder;
             }
         }
@@ -435,7 +442,6 @@
 
             const messageArea = document.getElementById('messageArea');
 
-            // Kullanıcı Mesajı
             const userMsg = document.createElement('div');
             userMsg.className = 'message user';
             userMsg.innerText = "> " + text;
@@ -444,7 +450,6 @@
             input.value = '';
             messageArea.scrollTop = messageArea.scrollHeight;
 
-            // Bekleme Balonu
             const loadingMsg = document.createElement('div');
             loadingMsg.className = 'message ai';
             loadingMsg.innerText = "> [İŞLENİYOR...]";
@@ -503,5 +508,4 @@
         }
     </script>
 </body>
-  </html>
-  
+</html>
